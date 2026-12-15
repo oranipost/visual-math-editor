@@ -268,10 +268,13 @@ test('1.1.2 Liquid Glass top chrome, Group 18 periodic table fit, zero Scorecard
   assert.match(css, /\.vme-periodic-table\s*\{[^}]*repeat\(18,\s*minmax\(34px,\s*1fr\)\)[^}]*gap:\s*2px;\s*min-width:\s*646px;/);
   assert.match(css, /\.vme-greek-grid/);
   assert.match(css, /\.vme-editor\s+\.vme-chem-operator-button\s*\{[\s\S]*?border-radius:\s*999px;/);
+  assert.match(css, /\.vme-plot-preview:focus-visible,\s*\.vme-saved-plot-viewport:focus-visible\s*\{[^}]*outline:\s*2px solid/);
+  assert.match(css, /\.vme-plot-coords:where\(:not\(\[hidden\]\)\)/);
+  assert.match(css, /font-variant-numeric:\s*tabular-nums/);
 
-  // README.md === README.en.md and all 6 language READMEs match manifest version 1.1.2
+  // README.md === README.en.md and all 6 language READMEs match manifest version 1.1.3
   const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8')) as { version: string };
-  assert.equal(manifest.version, '1.1.2');
+  assert.equal(manifest.version, '1.1.3');
   const readmeRoot = readFileSync(join(ROOT, 'README.md'), 'utf8');
   const readmeEn = readFileSync(join(ROOT, 'README.en.md'), 'utf8');
   assert.equal(readmeRoot, readmeEn);

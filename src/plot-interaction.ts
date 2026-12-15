@@ -85,10 +85,31 @@ export function plotPointerPosition(clientX: number, clientY: number, viewport: 
   return { x, y };
 }
 
+export function formatPlotCoordinate(value: number, span: number): string {
+  if (!Number.isFinite(value)) return '0';
+  const absSpan = Math.max(Math.abs(span), PLOT_LIMITS.minimumSpan);
+  if (Math.abs(value) >= 1e5) {
+    const formatted = Number(value.toPrecision(6)).toString();
+    return formatted === '-0' ? '0' : formatted;
+  }
+  const decimals = clamp(Math.ceil(-Math.log10(absSpan / 20)) + 2, 0, 6);
+  const threshold = 0.5 * 10 ** -decimals;
+  if (Math.abs(value) < threshold) return (0).toFixed(decimals);
+  const fixed = value.toFixed(decimals);
+  return fixed === '-0' ? (0).toFixed(decimals) : fixed;
+}
+
+export function formatPlotCoordinates(coords: PlotPosition, bounds: PlotBounds, mode?: string): string {
+  const x = formatPlotCoordinate(coords.x, bounds.xMax - bounds.xMin);
+  const y = formatPlotCoordinate(coords.y, bounds.yMax - bounds.yMin);
+  return mode === 'complex' ? `Re = ${x}, Im = ${y}` : `(${x}, ${y})`;
+}
+
 export interface PlotInteractionOptions {
   getBounds: () => PlotBounds;
   onChange: (bounds: PlotBounds) => void;
   onReset?: () => void;
+  onHover?: (coords: PlotPosition | undefined) => void;
 }
 
 /** Attach to a stable preview container; its generated SVG may be replaced after every callback. */
@@ -100,8 +121,11 @@ export function mountPlotInteraction(host: HTMLElement, options: PlotInteraction
   const pointers = new Map<number, PlotPosition>();
   const interactionClasses = ['vme-plot-interactive', 'vme-plot-enabled', 'vme-plot-dragging'];
   const originalClasses = new Set(interactionClasses.filter(name => host.classList.contains(name)));
+  const hadTabIndex = host.hasAttribute('tabindex');
+  const previousTabIndex = host.tabIndex;
   // Touch gestures belong to this chart; its surrounding note remains scrollable.
   host.classList.add('vme-plot-interactive', 'vme-plot-enabled');
+  if (!hadTabIndex) host.tabIndex = 0;
   let destroyed = false;
   let disabled = false;
   let animation: number | undefined;
@@ -159,19 +183,40 @@ export function mountPlotInteraction(host: HTMLElement, options: PlotInteraction
     const bounds = currentBounds();
     baseline = bounds ? { bounds, viewport: frame, positions: [...pointers.values()].map(value => ({ ...value })), moved: false } : undefined;
   };
+  const clearHover = (): void => {
+    options.onHover?.(undefined);
+  };
+  const notifyHover = (clientX: number, clientY: number, knownFrame?: PlotViewport): void => {
+    if (!options.onHover) return;
+    if (!available() || pointers.size > 0) { clearHover(); return; }
+    const frame = knownFrame ?? viewport();
+    const pos = frame && plotPointerPosition(clientX, clientY, frame);
+    const bounds = currentBounds();
+    if (!pos || !bounds) { clearHover(); return; }
+    options.onHover({
+      x: bounds.xMin + pos.x * (bounds.xMax - bounds.xMin),
+      y: bounds.yMin + pos.y * (bounds.yMax - bounds.yMin),
+    });
+  };
   const pointerDown = (event: PointerEvent): void => {
     if (!available() || event.button !== 0 || ignoredTarget(event.target) || pointers.size >= 2) return;
     const frame = viewport();
     if (!frame || !plotPointerPosition(event.clientX, event.clientY, frame) || !currentBounds()) return;
+    clearHover();
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     startBaseline(frame);
     try { host.setPointerCapture(event.pointerId); } catch { clearGesture(true); return; }
+    if (typeof host.focus === 'function') host.focus({ preventScroll: true });
     // Prevent CodeMirror from interpreting the graph gesture as a text-selection action.
     event.preventDefault();
     event.stopPropagation();
   };
   const pointerMove = (event: PointerEvent): void => {
-    if (!available() || !baseline || !pointers.has(event.pointerId)) return;
+    if (!available()) return;
+    if (!baseline || !pointers.has(event.pointerId)) {
+      if (!pointers.size && !ignoredTarget(event.target)) notifyHover(event.clientX, event.clientY);
+      return;
+    }
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const positions = [...pointers.values()];
     const start = baseline.positions;
@@ -210,6 +255,42 @@ export function mountPlotInteraction(host: HTMLElement, options: PlotInteraction
   const pointerCancel = (event: PointerEvent): void => {
     if (pointers.has(event.pointerId)) clearGesture(true);
   };
+  const pointerLeave = (): void => {
+    clearHover();
+  };
+  const dblClick = (event: MouseEvent): void => {
+    if (!available() || ignoredTarget(event.target) || !options.onReset) return;
+    const frame = viewport();
+    if (!frame || !plotPointerPosition(event.clientX, event.clientY, frame)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    clearGesture(true);
+    clearHover();
+    options.onReset();
+  };
+  const keyDown = (event: KeyboardEvent): void => {
+    if (!available() || event.ctrlKey || event.metaKey || event.altKey || ignoredTarget(event.target)) return;
+    const bounds = currentBounds();
+    if (!bounds) return;
+    const step = event.shiftKey ? 0.25 : 0.1;
+    let handled = false;
+    if (event.key === 'ArrowLeft') { schedule(panPlotBounds(bounds, -step, 0)); handled = true; }
+    else if (event.key === 'ArrowRight') { schedule(panPlotBounds(bounds, step, 0)); handled = true; }
+    else if (event.key === 'ArrowUp') { schedule(panPlotBounds(bounds, 0, step)); handled = true; }
+    else if (event.key === 'ArrowDown') { schedule(panPlotBounds(bounds, 0, -step)); handled = true; }
+    else if (event.key === '+' || event.key === '=') { schedule(zoomPlotBounds(bounds, 0.8, 0.5, 0.5)); handled = true; }
+    else if (event.key === '-' || event.key === '_') { schedule(zoomPlotBounds(bounds, 1.25, 0.5, 0.5)); handled = true; }
+    else if ((event.key === '0' || event.key === 'r' || event.key === 'R') && options.onReset) {
+      clearGesture(true);
+      clearHover();
+      options.onReset();
+      handled = true;
+    }
+    if (handled) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
   const wheel = (event: WheelEvent): void => {
     if (!available() || pointers.size || ignoredTarget(event.target)) return;
     const frame = viewport();
@@ -219,6 +300,7 @@ export function mountPlotInteraction(host: HTMLElement, options: PlotInteraction
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? frame.height : 1;
     const delta = clamp(event.deltaY * unit, -100, 100);
     if (schedule(zoomPlotBounds(bounds, Math.exp(delta * 0.002), anchor.x, anchor.y))) {
+      notifyHover(event.clientX, event.clientY, frame);
       event.preventDefault();
       event.stopPropagation();
     }
@@ -228,26 +310,35 @@ export function mountPlotInteraction(host: HTMLElement, options: PlotInteraction
   host.addEventListener('pointermove', pointerMove);
   host.addEventListener('pointerup', pointerUp);
   host.addEventListener('pointercancel', pointerCancel);
+  host.addEventListener('pointerleave', pointerLeave);
   host.addEventListener('lostpointercapture', pointerCancel);
+  host.addEventListener('dblclick', dblClick);
+  host.addEventListener('keydown', keyDown);
   host.addEventListener('wheel', wheel, { passive: false });
   return {
     setDisabled(value) {
       if (destroyed) return;
       disabled = value;
-      if (value) clearGesture(true);
+      if (value) { clearGesture(true); clearHover(); }
       host.classList.toggle('vme-plot-enabled', !value);
     },
     destroy() {
       if (destroyed) return;
       destroyed = true;
       clearGesture(true);
+      clearHover();
       host.removeEventListener('pointerdown', pointerDown);
       host.removeEventListener('pointermove', pointerMove);
       host.removeEventListener('pointerup', pointerUp);
       host.removeEventListener('pointercancel', pointerCancel);
+      host.removeEventListener('pointerleave', pointerLeave);
       host.removeEventListener('lostpointercapture', pointerCancel);
+      host.removeEventListener('dblclick', dblClick);
+      host.removeEventListener('keydown', keyDown);
       host.removeEventListener('wheel', wheel);
       for (const name of interactionClasses) host.classList.toggle(name, originalClasses.has(name));
+      if (!hadTabIndex) host.removeAttribute('tabindex');
+      else host.tabIndex = previousTabIndex;
     },
   };
 }

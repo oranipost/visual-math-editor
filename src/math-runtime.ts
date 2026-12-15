@@ -1,5 +1,5 @@
 import * as mathliveModule from "mathlive";
-import type { MathfieldElement } from "mathlive";
+import type { InlineShortcutDefinitions, MathfieldElement } from "mathlive";
 import { createHtml } from "./dom";
 
 const REQUIRED_MATHFIELD_METHODS = ["getValue", "setValue", "insert", "executeCommand"] as const;
@@ -28,6 +28,34 @@ export function configureMathLive(registry: Pick<CustomElementRegistry, "get"> =
   // All font faces are embedded in styles.css. No CDN, audio or compute service.
   for (const runtime of new Set([ctor, bundled])) {
     applyOfflineMathfieldConfig(runtime);
+  }
+}
+
+export function configureMathField(
+  field: MathfieldElement,
+  options: {
+    smartSuperscript?: boolean;
+    inlineShortcuts?: Readonly<InlineShortcutDefinitions>;
+    readOnly?: boolean;
+  } = {},
+): void {
+  field.defaultMode = "math";
+  field.smartMode = false;
+  field.smartSuperscript = options.smartSuperscript ?? true;
+  if (options.inlineShortcuts) {
+    field.inlineShortcuts = {
+      ...field.inlineShortcuts,
+      ...options.inlineShortcuts,
+    };
+  }
+  field.popoverPolicy = "off";
+  field.mathVirtualKeyboardPolicy = "manual";
+  field.environmentPopoverPolicy = "off";
+  if (options.readOnly !== undefined) field.readOnly = options.readOnly;
+  try {
+    field.menuItems = [];
+  } catch {
+    // MathLive throws if menuItems is accessed before custom-element mount completes.
   }
 }
 

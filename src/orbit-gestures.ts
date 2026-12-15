@@ -16,7 +16,10 @@ export function mountOrbitGestures(host: HTMLElement, options: OrbitGestureOptio
   const win = host.ownerDocument.defaultView;
   const classes = ['vme-plot-interactive', 'vme-plot-enabled', 'vme-plot-dragging'];
   const original = new Set(classes.filter(name => host.classList.contains(name)));
+  const hadTabIndex = host.hasAttribute('tabindex');
+  const previousTabIndex = host.tabIndex;
   host.classList.add('vme-plot-interactive', 'vme-plot-enabled');
+  if (!hadTabIndex) host.tabIndex = 0;
   const pointers = new Map<number, { x: number; y: number }>();
   let destroyed = false, disabled = false, animation: number | undefined, pending: PlotSpec | undefined;
   let baseline: { spec: PlotSpec; positions: Array<{ x: number; y: number }>; width: number; height: number; moved: boolean } | undefined;
@@ -66,6 +69,7 @@ export function mountOrbitGestures(host: HTMLElement, options: OrbitGestureOptio
     if (!available() || event.button !== 0 || pointers.size >= 2 || ignored(event.target) || !rect || !inside(event.clientX, event.clientY, rect) || !getSpec()) return;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY }); start();
     try { host.setPointerCapture(event.pointerId); } catch { clear(true); return; }
+    if (typeof host.focus === 'function') host.focus({ preventScroll: true });
     event.preventDefault(); event.stopPropagation();
   };
   const pointerMove = (event: PointerEvent): void => {
@@ -94,6 +98,32 @@ export function mountOrbitGestures(host: HTMLElement, options: OrbitGestureOptio
     if (pointers.size) start(); else clear(false);
   };
   const pointerCancel = (event: PointerEvent): void => { if (pointers.has(event.pointerId)) clear(true); };
+  const dblClick = (event: MouseEvent): void => {
+    const rect = frame();
+    if (!available() || ignored(event.target) || !options.onReset || !rect || !inside(event.clientX, event.clientY, rect)) return;
+    event.preventDefault(); event.stopPropagation();
+    clear(true);
+    options.onReset();
+  };
+  const keyDown = (event: KeyboardEvent): void => {
+    if (!available() || event.ctrlKey || event.metaKey || event.altKey || ignored(event.target)) return;
+    const spec = getSpec();
+    if (!spec) return;
+    const angleStep = event.shiftKey ? 5 : 15;
+    let handled = false;
+    if (event.key === 'ArrowLeft') { schedule(options.rotate(spec, -angleStep, 0)); handled = true; }
+    else if (event.key === 'ArrowRight') { schedule(options.rotate(spec, angleStep, 0)); handled = true; }
+    else if (event.key === 'ArrowUp') { schedule(options.rotate(spec, 0, angleStep)); handled = true; }
+    else if (event.key === 'ArrowDown') { schedule(options.rotate(spec, 0, -angleStep)); handled = true; }
+    else if (event.key === '+' || event.key === '=') { schedule(options.zoom(spec, 0.8)); handled = true; }
+    else if (event.key === '-' || event.key === '_') { schedule(options.zoom(spec, 1.25)); handled = true; }
+    else if ((event.key === '0' || event.key === 'r' || event.key === 'R') && options.onReset) {
+      clear(true);
+      options.onReset();
+      handled = true;
+    }
+    if (handled) { event.preventDefault(); event.stopPropagation(); }
+  };
   const wheel = (event: WheelEvent): void => {
     if (!available() || pointers.size || ignored(event.target) || !Number.isFinite(event.deltaY) || event.deltaY === 0) return;
     const rect = frame(), spec = getSpec();
@@ -108,6 +138,8 @@ export function mountOrbitGestures(host: HTMLElement, options: OrbitGestureOptio
   host.addEventListener('pointerup', pointerUp);
   host.addEventListener('pointercancel', pointerCancel);
   host.addEventListener('lostpointercapture', pointerCancel);
+  host.addEventListener('dblclick', dblClick);
+  host.addEventListener('keydown', keyDown);
   host.addEventListener('wheel', wheel, { passive: false });
   return {
     setDisabled(value) { if (destroyed) return; disabled = value; if (value) clear(true); host.classList.toggle('vme-plot-enabled', !value); },
@@ -115,8 +147,11 @@ export function mountOrbitGestures(host: HTMLElement, options: OrbitGestureOptio
       if (destroyed) return; destroyed = true; clear(true);
       host.removeEventListener('pointerdown', pointerDown); host.removeEventListener('pointermove', pointerMove);
       host.removeEventListener('pointerup', pointerUp); host.removeEventListener('pointercancel', pointerCancel);
-      host.removeEventListener('lostpointercapture', pointerCancel); host.removeEventListener('wheel', wheel);
+      host.removeEventListener('lostpointercapture', pointerCancel); host.removeEventListener('dblclick', dblClick);
+      host.removeEventListener('keydown', keyDown); host.removeEventListener('wheel', wheel);
       for (const name of classes) host.classList.toggle(name, original.has(name));
+      if (!hadTabIndex) host.removeAttribute('tabindex');
+      else host.tabIndex = previousTabIndex;
     },
   };
 }

@@ -16,7 +16,7 @@ import { createGraph } from "./graph-render";
 import { mountOrbitInteraction, zoomOrbitView } from "./orbit-interaction";
 import { controlIcon, type ControlIcon } from "./ui-icons";
 import { formatComplex, parseComplexNumbers } from "./complex-plane";
-import { mountPlotInteraction, zoomPlotBounds, type PlotBounds } from "./plot-interaction";
+import { formatPlotCoordinates, mountPlotInteraction, zoomPlotBounds, type PlotBounds, type PlotPosition } from "./plot-interaction";
 import { canAppendAfterGraph, findPlotBlocks, parsePlotSpec, planGraphInsert, planGraphUpdate, type PlotBlock } from "./plot-markdown";
 import { copyPlotImage } from "./plot-clipboard";
 import { formatPickerGraphRow, graphDraftFromSpec, matchesPickerGraphSearch, type PlotDraft } from "./plot-ui";
@@ -694,6 +694,14 @@ export default class VisualMathEditor extends Plugin {
       let currentSvgMarkup = '';
       const viewport = element.createDiv({ cls: 'vme-saved-plot-viewport' });
       viewport.dataset.testid = 'saved-plot-viewport';
+      viewport.setAttribute('role', 'region');
+      viewport.setAttribute('aria-label', '交互式图像视图');
+      viewport.setAttribute('aria-keyshortcuts', '+ - 0 r ArrowLeft ArrowRight ArrowUp ArrowDown');
+      const coordsReadout = element.createEl('p', { cls: 'vme-plot-coords' });
+      coordsReadout.dataset.testid = 'saved-plot-coords';
+      coordsReadout.setAttribute('data-no-i18n', '');
+      coordsReadout.setAttribute('aria-hidden', 'true');
+      coordsReadout.hidden = true;
       const toolbar = element.createDiv({ cls: 'vme-plot-actions' });
       toolbar.setAttribute('role', 'group');
       toolbar.setAttribute('aria-label', '图像操作');
@@ -769,12 +777,23 @@ export default class VisualMathEditor extends Plugin {
       };
       makeButton(viewGroup, '放大', 'saved-plot-zoom-in', () => { interaction?.setDisabled(true); changeView((viewSpec.mode === 'surface' || viewSpec.mode === 'geometry') ? zoomOrbitView(viewSpec, 0.8) : zoomPlotBounds(viewSpec, 0.8)); refresh(); });
       makeButton(viewGroup, '缩小', 'saved-plot-zoom-out', () => { interaction?.setDisabled(true); changeView((viewSpec.mode === 'surface' || viewSpec.mode === 'geometry') ? zoomOrbitView(viewSpec, 1.25) : zoomPlotBounds(viewSpec, 1.25)); refresh(); });
-      const reset = makeButton(viewGroup, '重置视图', 'saved-plot-reset', () => {
+      const resetView = (): void => {
         // Reset deliberately discards a queued gesture so it cannot undo the explicit button action.
         interaction?.setDisabled(true);
+        updateSavedHover(undefined);
         changeView(original);
         refresh();
-      });
+      };
+      const updateSavedHover = (coords: PlotPosition | undefined): void => {
+        if (!coords || viewSpec.mode === 'surface' || viewSpec.mode === 'geometry') {
+          coordsReadout.hidden = true;
+          coordsReadout.textContent = '';
+          return;
+        }
+        coordsReadout.textContent = formatPlotCoordinates(coords, viewSpec, viewSpec.mode);
+        coordsReadout.hidden = false;
+      };
+      const reset = makeButton(viewGroup, '重置视图', 'saved-plot-reset', resetView, '重置视图（双击图像或按 0 / R）');
       makeButton(actionGroup, '复制图片', 'saved-plot-copy-image', () => {
         const svgNode = viewport.querySelector<SVGElement>('svg');
         if (!svgNode) return;
@@ -805,8 +824,8 @@ export default class VisualMathEditor extends Plugin {
         }
       }
       interaction = original.mode === 'surface' || original.mode === 'geometry'
-        ? mountOrbitInteraction(viewport, { getSpec: () => viewSpec, onChange: changeView })
-        : mountPlotInteraction(viewport, { getBounds: () => viewSpec, onChange: changeView });
+        ? mountOrbitInteraction(viewport, { getSpec: () => viewSpec, onChange: changeView, onReset: resetView })
+        : mountPlotInteraction(viewport, { getBounds: () => viewSpec, onChange: changeView, onReset: resetView, onHover: updateSavedHover });
       refresh();
 
       const locate = async (): Promise<{ view: MarkdownView; snapshot: string; block: PlotBlock }> => {

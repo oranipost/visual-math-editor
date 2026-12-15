@@ -463,6 +463,8 @@ test('Japanese, German and French cover every fixed UI key, 118 elements, dynami
       '插入化学计量下标',
       '插入固态标记',
       '插入水溶液标记',
+      '交互式图像视图',
+      '重置视图（双击图像或按 0 / R）',
     ]) {
       const out = translateUiText(greekAndEv, lang);
       assert.notEqual(out, greekAndEv, `${lang}: ${greekAndEv}`);

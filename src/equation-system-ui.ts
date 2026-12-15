@@ -1,6 +1,7 @@
 import type { MathfieldElement } from 'mathlive';
 import { createHtml } from './dom';
-import { createPreview } from './math-runtime';
+import { configureMathField, createPreview } from './math-runtime';
+import { EDITOR_INLINE_SHORTCUTS } from './greek-tools';
 import { analyzeFormulaImport } from './formula-import';
 import { buildSystem, parseSystem, validateSystemLine, MAX_SYSTEM_ROWS, type SystemData } from './equation-system';
 
@@ -120,7 +121,7 @@ export function mountEquationSystemTools(container: HTMLElement, options: {
       const field = createHtml('math-field', doc); field.className = 'vme-system-line-field'; field.dataset.testid = `system-line-${row + 1}`; field.setAttribute('aria-labelledby', label.id);
       field.setAttribute('math-virtual-keyboard-policy', 'manual'); field.setAttribute('smart-mode', 'false'); field.setAttribute('popover-policy', 'off'); field.setAttribute('default-mode', 'math');
       wrapper.append(label, field); grid.append(wrapper);
-      field.mathVirtualKeyboardPolicy = 'manual'; field.smartMode = false; field.smartSuperscript = false; field.menuItems = []; field.readOnly = disabled;
+      configureMathField(field, { inlineShortcuts: EDITOR_INLINE_SHORTCUTS, readOnly: disabled });
       field.setValue(lines[row], { silenceNotifications: true });
       fields.push({ field, row, serialized: field.getValue('latex') });
       field.addEventListener('pointerdown', () => { activeLine = field; }); field.addEventListener('focusin', () => { activeLine = field; });
@@ -140,16 +141,31 @@ export function mountEquationSystemTools(container: HTMLElement, options: {
       }, true);
       field.addEventListener('keydown', event => {
         if (event.key === '\\') { event.preventDefault(); event.stopImmediatePropagation(); return; }
-        if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+        if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey) {
           event.preventDefault(); event.stopImmediatePropagation();
           const currentIndex = fields.findIndex(item => item.field === field);
           if (currentIndex >= 0 && fields.length > 0) {
-            const nextField = fields[(currentIndex + 1) % fields.length]?.field;
+            const delta = event.shiftKey ? -1 : 1;
+            const nextField = fields[(currentIndex + delta + fields.length) % fields.length]?.field;
             activeLine = nextField;
             nextField?.focus();
           }
         }
       }, true);
+      field.addEventListener('move-out', (event: Event) => {
+        const direction = (event as CustomEvent<{ direction?: string }>).detail?.direction;
+        let targetRow = row;
+        if (direction === 'upward' || direction === 'backward') targetRow -= 1;
+        else if (direction === 'downward' || direction === 'forward') targetRow += 1;
+        if (targetRow !== row && targetRow >= 0 && targetRow < rows) {
+          const target = fields[targetRow]?.field;
+          if (target) {
+            event.preventDefault();
+            activeLine = target;
+            target.focus();
+          }
+        }
+      });
       field.addEventListener('beforeinput', event => { if (event.data === '\\') { event.preventDefault(); event.stopImmediatePropagation(); } }, true);
     }
   }

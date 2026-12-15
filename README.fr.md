@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · **Français**
 
-**[Installer dans Obsidian](https://community.obsidian.md/plugins/visual-math-editor)** · **[Site officiel](https://oranipost.github.io/visual-math/)** · **[Tutoriels YouTube](https://www.youtube.com/@VisualMathForObsidian)** · **[Télécharger le ZIP 1.1.2](https://github.com/oranipost/visual-math-editor/releases/download/1.1.2/visual-math-editor-1.1.2.zip)** · **[Notes de version](https://github.com/oranipost/visual-math-editor/releases/tag/1.1.2)**
+**[Installer dans Obsidian](https://community.obsidian.md/plugins/visual-math-editor)** · **[Site officiel](https://oranipost.github.io/visual-math/)** · **[Tutoriels YouTube](https://www.youtube.com/@VisualMathForObsidian)** · **[Télécharger le ZIP 1.1.3](https://github.com/oranipost/visual-math-editor/releases/download/1.1.3/visual-math-editor-1.1.3.zip)** · **[Notes de version](https://github.com/oranipost/visual-math-editor/releases/tag/1.1.3)**
 
 ## Présentation
 
@@ -46,9 +46,9 @@ Tout est enregistré en Markdown standard `$…$` ou `$$…$$` dans votre note, 
 2. Cliquez sur **Install**, puis sur **Enable** dans Obsidian.
 3. Ouvrez n’importe quelle note Markdown et cliquez sur **∑**.
 
-### Installation manuelle par ZIP (Version bureau 1.1.2)
+### Installation manuelle par ZIP (Version bureau 1.1.3)
 
-Téléchargez **[visual-math-editor-1.1.2.zip](https://github.com/oranipost/visual-math-editor/releases/download/1.1.2/visual-math-editor-1.1.2.zip)** (archive compilée ; ne téléchargez pas l’archive *Source code* de GitHub) :
+Téléchargez **[visual-math-editor-1.1.3.zip](https://github.com/oranipost/visual-math-editor/releases/download/1.1.3/visual-math-editor-1.1.3.zip)** (archive compilée ; ne téléchargez pas l’archive *Source code* de GitHub) :
 
 1. Extrayez le dossier `visual-math-editor` dans `<votre-coffre>/.obsidian/plugins/`.
 2. Vérifiez que `main.js`, `manifest.json`, `styles.css` et les fichiers de licence se trouvent directement dans `.obsidian/plugins/visual-math-editor/`.

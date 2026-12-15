@@ -717,6 +717,8 @@ export const UI_TRANSLATIONS: Readonly<Record<string, string>> = {
   '液态标记': 'liquid state (l)',
   '气态标记': 'gas state (g)',
   '水溶液标记': 'aqueous state (aq)',
+  '交互式图像视图': 'Interactive graph viewport',
+  '重置视图（双击图像或按 0 / R）': 'Reset view (double-click graph or press 0 / R)',
 };
 
 const TRANSLATION_DICTIONARIES: Readonly<Record<Exclude<ResolvedLanguage, 'zh'>, Readonly<Record<string, string>>>> = {

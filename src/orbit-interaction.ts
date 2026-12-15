@@ -18,11 +18,13 @@ export function zoomOrbitView(input: PlotSpec, factor: number): PlotSpec | undef
 export interface OrbitInteractionOptions {
   getSpec: () => PlotSpec;
   onChange: (spec: PlotSpec) => void;
+  onReset?: () => void;
 }
 /** One gesture recognizer shared with XYZ; only the bounded camera math differs. */
 export function mountOrbitInteraction(host: HTMLElement, options: OrbitInteractionOptions) {
   return mountOrbitGestures(host, {
     getSpec: () => numericOrbitSpec(options.getSpec()), onChange: options.onChange,
+    onReset: options.onReset,
     rotate: rotateOrbitCamera, zoom: zoomOrbitView,
   });
 }

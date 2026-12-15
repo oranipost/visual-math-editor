@@ -159,6 +159,24 @@ export const EDITOR_INLINE_SHORTCUTS: Readonly<InlineShortcutDefinitions> = {
   '+-': '\\pm',
   '-+': '\\mp',
   '~~': '\\approx',
+  inf: { after: NON_LETTER_CONTEXT, value: '\\infty' },
+  pm: { after: NON_LETTER_CONTEXT, value: '\\pm' },
+  approx: { after: NON_LETTER_CONTEXT, value: '\\approx' },
+  equiv: { after: NON_LETTER_CONTEXT, value: '\\equiv' },
+  cdot: { after: NON_LETTER_CONTEXT, value: '\\cdot' },
+  partial: { after: NON_LETTER_CONTEXT, value: '\\partial' },
+  vec: { after: NON_LETTER_CONTEXT, value: '\\vec{#?}' },
+  hat: { after: NON_LETTER_CONTEXT, value: '\\hat{#?}' },
+  bar: { after: NON_LETTER_CONTEXT, value: '\\overline{#?}' },
+  abs: { after: NON_LETTER_CONTEXT, value: '\\left|#?\\right|' },
+};
+
+/** Safe inline shortcuts for 2D/polar/surface plot mathfields (restricted to expressions supported by plot-latex). */
+export const PLOT_INLINE_SHORTCUTS: Readonly<InlineShortcutDefinitions> = {
+  pi: '\\pi',
+  theta: '\\theta',
+  cdot: { after: NON_LETTER_CONTEXT, value: '\\cdot' },
+  abs: { after: NON_LETTER_CONTEXT, value: '\\left|#?\\right|' },
 };
 
 /** Mounts the collapsible full Greek alphabet & variants drawer inside `.vme-secondary-tools`. */

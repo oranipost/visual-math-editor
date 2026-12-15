@@ -687,6 +687,8 @@ export const JAPANESE_TRANSLATIONS: Readonly<Record<string, string>> = {
   '液态标记': '液体 (l)',
   '气态标记': '気体 (g)',
   '水溶液标记': '水溶液 (aq)',
+  '交互式图像视图': '対話型グラフビュー',
+  '重置视图（双击图像或按 0 / R）': '表示をリセット（グラフをダブルクリックまたは 0 / R キー）',
 };
 
 export const JAPANESE_ELEMENT_NAMES: Readonly<Record<string, string>> = Object.fromEntries(`

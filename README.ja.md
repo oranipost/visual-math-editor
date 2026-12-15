@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · **日本語** · [Deutsch](README.de.md) · [Français](README.fr.md)
 
-**[Obsidian にインストール](https://community.obsidian.md/plugins/visual-math-editor)** · **[公式サイト](https://oranipost.github.io/visual-math/)** · **[YouTube チュートリアル](https://www.youtube.com/@VisualMathForObsidian)** · **[1.1.2 ZIP をダウンロード](https://github.com/oranipost/visual-math-editor/releases/download/1.1.2/visual-math-editor-1.1.2.zip)** · **[リリースノート](https://github.com/oranipost/visual-math-editor/releases/tag/1.1.2)**
+**[Obsidian にインストール](https://community.obsidian.md/plugins/visual-math-editor)** · **[公式サイト](https://oranipost.github.io/visual-math/)** · **[YouTube チュートリアル](https://www.youtube.com/@VisualMathForObsidian)** · **[1.1.3 ZIP をダウンロード](https://github.com/oranipost/visual-math-editor/releases/download/1.1.3/visual-math-editor-1.1.3.zip)** · **[リリースノート](https://github.com/oranipost/visual-math-editor/releases/tag/1.1.3)**
 
 ## 概要
 
@@ -46,9 +46,9 @@ Obsidian で数学・化学・物理のノートを書くときに、毎回 LaTe
 2. Obsidian 内で **Install** をクリックし、続けて **Enable** をクリックします。
 3. 任意の Markdown ノートを開き、**∑** をクリックして使い始めます。
 
-### ZIP からの手動インストール（1.1.2 デスクトップ版）
+### ZIP からの手動インストール（1.1.3 デスクトップ版）
 
-ビルド済みの **[visual-math-editor-1.1.2.zip](https://github.com/oranipost/visual-math-editor/releases/download/1.1.2/visual-math-editor-1.1.2.zip)** をダウンロードします（GitHub 自動生成の *Source code* アーカイブではなく、リリース ZIP をダウンロードしてください）：
+ビルド済みの **[visual-math-editor-1.1.3.zip](https://github.com/oranipost/visual-math-editor/releases/download/1.1.3/visual-math-editor-1.1.3.zip)** をダウンロードします（GitHub 自動生成の *Source code* アーカイブではなく、リリース ZIP をダウンロードしてください）：
 
 1. 解凍した `visual-math-editor` フォルダを `<あなたの保管庫>/.obsidian/plugins/` に配置します。
 2. `.obsidian/plugins/visual-math-editor/` の直下に `main.js`、`manifest.json`、`styles.css`、およびライセンスファイルがあることを確認します。

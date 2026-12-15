@@ -814,7 +814,33 @@ body.dark .vme-editor .vme-language-select:hover:enabled {
 .vme-plot-range-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
 .vme-plot-range-control { display: grid; gap: 3px; min-width: 0; color: var(--vme-muted); font-size: 11px; }
 .vme-editor .vme-plot-range-input { width: 100%; min-width: 0; height: 28px; margin: 0; padding: 4px 7px; border: 1px solid var(--vme-line); border-radius: 6px; background: var(--vme-bg); color: var(--vme-text); font-family: inherit; font-size: 11px; box-shadow: none; }
-.vme-plot-preview { width: 100%; margin: 8px 0 6px; overflow: hidden; border: 1px solid var(--vme-line); border-radius: 8px; background: #fff; line-height: 0; }
+.vme-plot-preview { width: 100%; margin: 8px 0 6px; overflow: hidden; border: 1px solid var(--vme-line); border-radius: 8px; background: var(--vme-bg, #fff); line-height: 0; transition: border-color .15s ease; }
+.vme-plot-preview:focus-visible,
+.vme-saved-plot-viewport:focus-visible { outline: 2px solid var(--vme-accent, var(--interactive-accent, #7861c7)); outline-offset: 2px; }
+.vme-plot-preview:focus-visible { border-color: var(--vme-accent, var(--interactive-accent, #7861c7)); }
+.vme-plot-coords:where(:not([hidden])),
+.vme-editor .vme-plot-coords:where(:not([hidden])),
+.vme-rendered-plot .vme-plot-coords:where(:not([hidden])) {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 2px 0 4px auto;
+  padding: 2px 8px;
+  border: 1px solid var(--vme-line, var(--background-modifier-border, #e4e1eb));
+  border-radius: 999px;
+  background: var(--vme-surface, var(--background-secondary, #f5f4f8));
+  color: var(--vme-muted, var(--text-muted, #756e81));
+  font-family: var(--font-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 1.35;
+  letter-spacing: .01em;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vme-rendered-plot .vme-plot-coords:where(:not([hidden])) { margin: 6px 0 2px auto; }
 .vme-plot-preview > svg { display: block; width: 100%; max-width: 100%; height: auto; }
 .vme-editor .vme-plot-status { margin: 6px 0; font-size: 11px; color: var(--vme-muted); line-height: 1.45; overflow-wrap: anywhere; }
 .vme-editor .vme-plot-status[data-state="error"] { color: var(--text-error, #b64452); }
@@ -825,7 +851,7 @@ body.dark .vme-editor .vme-language-select:hover:enabled {
 .vme-plot-navigation { flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; padding: 5px 8px; border: 1px solid var(--vme-line); border-radius: 8px; background: color-mix(in srgb, var(--vme-bg) 72%, var(--vme-surface)); }
 .vme-plot-navigation [data-action="plot-copy-image"] { margin-left: auto; }
 .vme-editor .vme-plot-actions { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--vme-line); }
-.vme-saved-plot-viewport { max-width: 800px; width: 100%; overflow: hidden; border-radius: 8px; }
+.vme-saved-plot-viewport { max-width: 800px; width: 100%; overflow: hidden; border-radius: 8px; line-height: 0; }
 .vme-saved-plot-viewport > svg { display: block; max-width: 100%; height: auto; }
 .vme-rendered-plot { max-width: 800px; margin: 1em 0; padding: 10px 12px; border: 1px solid var(--background-modifier-border); border-radius: 10px; background: var(--background-primary); }
 .vme-rendered-plot [hidden] { display: none; }
@@ -1360,6 +1386,7 @@ body.dark .vme-composite-part-card[data-part-color="slate"] { border-left-color:
   .vme-editor .vme-greek-button,
   .vme-editor .vme-greek-button .vme-advanced-math-glyph,
   .vme-editor .vme-field-box,
+  .vme-editor .vme-plot-preview,
   .vme-editor .vme-element-button { transition: none; }
   .vme-editor .vme-save-button:hover:enabled { transform: none; }
 }

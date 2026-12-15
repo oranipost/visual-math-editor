@@ -1,6 +1,7 @@
 import { convertLatexToMarkup, validateLatex, type MathfieldElement } from 'mathlive';
 import { createHtml } from './dom';
-import { createPreview } from './math-runtime';
+import { configureMathField, createPreview } from './math-runtime';
+import { EDITOR_INLINE_SHORTCUTS } from './greek-tools';
 import { analyzeFormulaImport } from './formula-import';
 import { hasIncompleteSlots } from './validation';
 import { buildMatrix, parseMatrix, type MatrixKind } from './matrix';
@@ -185,8 +186,7 @@ export function mountMatrixTools(container: HTMLElement, options: {
         field.setAttribute('math-virtual-keyboard-policy', 'manual'); field.setAttribute('smart-mode', 'false');
         field.setAttribute('popover-policy', 'off'); field.setAttribute('default-mode', 'math');
         box.append(label, field); row.append(box);
-        field.mathVirtualKeyboardPolicy = 'manual'; field.smartMode = false; field.smartSuperscript = false;
-        field.menuItems = []; field.readOnly = disabled;
+        configureMathField(field, { inlineShortcuts: EDITOR_INLINE_SHORTCUTS, readOnly: disabled });
         field.setValue(cells[r][c], { silenceNotifications: true });
         fields.push({ field, row: r, column: c, serialized: field.getValue('latex') });
         // MathLive defers its keyboard focus by about 60ms. A fast pointer
@@ -233,16 +233,39 @@ export function mountMatrixTools(container: HTMLElement, options: {
         }, true);
         field.addEventListener('keydown', event => {
           if (event.key === '\\') { event.preventDefault(); event.stopImmediatePropagation(); return; }
-          if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+          if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey) {
             event.preventDefault(); event.stopImmediatePropagation();
             const currentIndex = fields.findIndex(item => item.field === field);
             if (currentIndex >= 0 && fields.length > 0) {
-              const nextField = fields[(currentIndex + 1) % fields.length]?.field;
+              const delta = event.shiftKey ? -1 : 1;
+              const nextField = fields[(currentIndex + delta + fields.length) % fields.length]?.field;
               activeCell = nextField;
               nextField?.focus();
             }
           }
         }, true);
+        field.addEventListener('move-out', (event: Event) => {
+          const direction = (event as CustomEvent<{ direction?: string }>).detail?.direction;
+          let targetRow = r;
+          let targetCol = c;
+          if (direction === 'upward') targetRow -= 1;
+          else if (direction === 'downward') targetRow += 1;
+          else if (direction === 'forward') {
+            if (c + 1 < columns) targetCol += 1;
+            else if (r + 1 < rows) { targetRow += 1; targetCol = 0; }
+          } else if (direction === 'backward') {
+            if (c > 0) targetCol -= 1;
+            else if (r > 0) { targetRow -= 1; targetCol = columns - 1; }
+          }
+          if ((targetRow !== r || targetCol !== c) && targetRow >= 0 && targetRow < rows && targetCol >= 0 && targetCol < columns) {
+            const target = fields.find(item => item.row === targetRow && item.column === targetCol)?.field;
+            if (target) {
+              event.preventDefault();
+              activeCell = target;
+              target.focus();
+            }
+          }
+        });
         field.addEventListener('beforeinput', event => { if (event.data === '\\') { event.preventDefault(); event.stopImmediatePropagation(); } }, true);
       }
     }

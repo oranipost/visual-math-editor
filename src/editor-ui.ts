@@ -9,6 +9,8 @@ import { mountPlotTools, type PlotDraft } from './plot-ui';
 import { graphFromLatex } from './plot-latex';
 import type { PlotSpec } from './plot-engine';
 import { createHtml, createSvgElement } from './dom';
+import { configureMathField } from './math-runtime';
+import { computeSourceDelimiterEdit } from './source-editing';
 import { mountMatrixTools, type MatrixDraft } from './matrix-ui';
 import { mountAdvancedMathTools } from './advanced-math-ui';
 import { EDITOR_INLINE_SHORTCUTS, mountGreekTools } from './greek-tools';
@@ -750,17 +752,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Mou
     plotTools.setEquationLinked(true);
   }
 
-  field.defaultMode = 'math';
-  field.smartMode = false;
-  field.smartSuperscript = true;
-  field.inlineShortcuts = {
-    ...field.inlineShortcuts,
-    ...EDITOR_INLINE_SHORTCUTS,
-  };
-  field.popoverPolicy = 'off';
-  field.mathVirtualKeyboardPolicy = 'manual';
-  field.environmentPopoverPolicy = 'off';
-  field.menuItems = [];
+  configureMathField(field, { inlineShortcuts: EDITOR_INLINE_SHORTCUTS });
   field.keybindings = field.keybindings.filter((binding) => {
     const command = Array.isArray(binding.command) ? binding.command[0] : binding.command;
     if (command === 'switchMode' || command === 'switch-mode') return false;
@@ -1171,6 +1163,17 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Mou
 
   const onInput = (): void => syncFromVisual();
   const onSourceInput = (): void => syncFromSource();
+  const onSourceKeydown = (event: KeyboardEvent): void => {
+    if (saving || source.readOnly || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+    const start = source.selectionStart ?? 0;
+    const end = source.selectionEnd ?? start;
+    const edit = computeSourceDelimiterEdit(source.value, start, end, event.key);
+    if (!edit) return;
+    event.preventDefault();
+    source.value = edit.value;
+    source.setSelectionRange(edit.selectionStart, edit.selectionEnd);
+    syncFromSource();
+  };
   const onKeydown = (event: KeyboardEvent): void => {
     if (event.key === '\\') {
       event.preventDefault();
@@ -1283,6 +1286,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Mou
   field.addEventListener('paste', onPaste, true);
   field.addEventListener('mode-change', onModeChange);
   source.addEventListener('input', onSourceInput);
+  source.addEventListener('keydown', onSourceKeydown);
   source.addEventListener('paste', onSourcePaste);
   root.addEventListener('keydown', onRootKeydown, true);
   setDisplay(display);
@@ -1369,6 +1373,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Mou
       field.removeEventListener('paste', onPaste, true);
       field.removeEventListener('mode-change', onModeChange);
       source.removeEventListener('input', onSourceInput);
+      source.removeEventListener('keydown', onSourceKeydown);
       source.removeEventListener('paste', onSourcePaste);
       root.removeEventListener('keydown', onRootKeydown, true);
       root.remove();

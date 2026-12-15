@@ -687,6 +687,8 @@ export const GERMAN_TRANSLATIONS: Readonly<Record<string, string>> = {
   '液态标记': 'Zustand flüssig (l)',
   '气态标记': 'Zustand gasförmig (g)',
   '水溶液标记': 'Zustand wässrig (aq)',
+  '交互式图像视图': 'Interaktive Grafikansicht',
+  '重置视图（双击图像或按 0 / R）': 'Ansicht zurücksetzen (Doppelklick auf Grafik oder 0 / R)',
 };
 
 export const GERMAN_ELEMENT_NAMES: Readonly<Record<string, string>> = Object.fromEntries(`

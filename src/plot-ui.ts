@@ -23,7 +23,9 @@ import type {
 import type { SpatialAnalysis } from './spatial-relations';
 import { mountOrbitInteraction } from './orbit-interaction';
 import { DEFAULT_COMPLEX_SPEC, fitComplexPoints, formatComplex, parseComplexNumbers } from './complex-plane';
-import { mountPlotInteraction, validPlotBounds, zoomPlotBounds, type PlotBounds } from './plot-interaction';
+import { formatPlotCoordinates, mountPlotInteraction, validPlotBounds, zoomPlotBounds, type PlotBounds, type PlotPosition } from './plot-interaction';
+import { PLOT_INLINE_SHORTCUTS } from './greek-tools';
+import { configureMathField } from './math-runtime';
 import { hasIncompleteSlots } from './validation';
 import { copyPlotImage } from './plot-clipboard';
 import { translateUiText, type ResolvedLanguage } from './i18n';
@@ -886,15 +888,10 @@ export function mountPlotTools(host: HTMLElement, options: PlotOptions = {}): {
     return targetMode === 'function' || targetMode === 'polar' || targetMode === 'surface';
   }
   function ensurePlotFieldConfigured(): void {
-    plotField.defaultMode = 'math';
-    plotField.smartMode = false;
-    plotField.smartSuperscript = true;
-    plotField.popoverPolicy = 'off';
-    plotField.mathVirtualKeyboardPolicy = 'manual';
-    plotField.environmentPopoverPolicy = 'off';
+    const shortcuts = plotFieldConfigured ? undefined : PLOT_INLINE_SHORTCUTS;
+    configureMathField(plotField, { inlineShortcuts: shortcuts });
     if (plotField.isConnected === false) return;
     try {
-      plotField.menuItems = [];
       if (!plotFieldConfigured && Array.isArray(plotField.keybindings) && plotField.keybindings.length > 0) {
         plotField.keybindings = plotField.keybindings.filter(binding => {
           const command = Array.isArray(binding.command) ? binding.command[0] : binding.command;
@@ -904,7 +901,7 @@ export function mountPlotTools(host: HTMLElement, options: PlotOptions = {}): {
         plotFieldConfigured = true;
       }
     } catch {
-      // MathLive throws if menuItems/keybindings are read before internal mount completes.
+      // MathLive throws if keybindings are read before internal mount completes.
     }
   }
   function hasPreviousInPlotGroup(): boolean {
@@ -1132,8 +1129,24 @@ export function mountPlotTools(host: HTMLElement, options: PlotOptions = {}): {
   calculus.addEventListener('change', () => { updateModeUi(); invalidate(); schedulePreview(); });
   const preview = el('div', 'vme-plot-preview');
   preview.dataset.testid = 'plot-preview';
-  preview.setAttribute('data-no-i18n', '');
+  preview.setAttribute('role', 'region');
+  preview.setAttribute('aria-label', '交互式图像视图');
+  preview.setAttribute('aria-keyshortcuts', '+ - 0 r ArrowLeft ArrowRight ArrowUp ArrowDown');
   preview.hidden = true;
+  const coordsReadout = el('p', 'vme-plot-coords');
+  coordsReadout.dataset.testid = 'plot-coords';
+  coordsReadout.setAttribute('data-no-i18n', '');
+  coordsReadout.setAttribute('aria-hidden', 'true');
+  coordsReadout.hidden = true;
+  function updateHoverCoords(coords: PlotPosition | undefined): void {
+    if (!coords || !lastPlot || mode === 'surface' || mode === 'geometry') {
+      coordsReadout.hidden = true;
+      coordsReadout.textContent = '';
+      return;
+    }
+    coordsReadout.textContent = formatPlotCoordinates(coords, lastPlot.spec, mode);
+    coordsReadout.hidden = false;
+  }
   const status = el('p', 'vme-plot-status');
   status.dataset.testid = 'plot-status';
   status.setAttribute('role', 'status');
@@ -1187,7 +1200,16 @@ export function mountPlotTools(host: HTMLElement, options: PlotOptions = {}): {
   navigation.dataset.testid = 'plot-navigation';
   const zoomIn = button('plot-zoom-in', '放大', 'Zoom in', () => { if (lastPlot) { interaction?.setDisabled(true); mode === 'geometry' ? applyGeometry(zoomGeometryView(lastPlot.spec, 0.8)) : mode === 'surface' ? applySurface(zoomSurfaceBounds(lastPlot.spec, 0.8)) : applyBounds(zoomPlotBounds(lastPlot.spec, 0.8)); } });
   const zoomOut = button('plot-zoom-out', '缩小', 'Zoom out', () => { if (lastPlot) { interaction?.setDisabled(true); mode === 'geometry' ? applyGeometry(zoomGeometryView(lastPlot.spec, 1.25)) : mode === 'surface' ? applySurface(zoomSurfaceBounds(lastPlot.spec, 1.25)) : applyBounds(zoomPlotBounds(lastPlot.spec, 1.25)); } });
-  const reset = button('plot-reset-view', '重置视图', 'Reset view', () => { interaction?.setDisabled(true); surfaceInteraction?.setDisabled(true); if (mode === 'geometry') { applyGeometry({ ...buildSpec(), azimuth: home.azimuth ?? 45, elevation: home.elevation ?? 30, geometryZoom: home.geometryZoom ?? 1 }); return; } if (mode === 'surface') { for (const key of ['zMin','zMax','azimuth','elevation'] as const) extraInputs[key].value = String(home[key] ?? EXTRA_DEFAULTS[key]); } applyBounds(home); });
+  const resetView = (): void => {
+    interaction?.setDisabled(true);
+    surfaceInteraction?.setDisabled(true);
+    updateHoverCoords(undefined);
+    if (mode === 'geometry') { applyGeometry({ ...buildSpec(), azimuth: home.azimuth ?? 45, elevation: home.elevation ?? 30, geometryZoom: home.geometryZoom ?? 1 }); return; }
+    if (mode === 'surface') { for (const key of ['zMin', 'zMax', 'azimuth', 'elevation'] as const) extraInputs[key].value = String(home[key] ?? EXTRA_DEFAULTS[key]); }
+    applyBounds(home);
+  };
+  const reset = button('plot-reset-view', '重置视图', 'Reset view', resetView);
+  reset.title = '重置视图（双击图像或按 0 / R）';
   const fit = button('complex-fit', '适应所有点', 'Fit all points', () => {
     if (externalDisabled || inserting) return;
     interaction?.setDisabled(true);
@@ -1212,7 +1234,7 @@ export function mountPlotTools(host: HTMLElement, options: PlotOptions = {}): {
   text(previewOnly, '此预览页面可以画图；在 Obsidian 中可将图像插入笔记。',
     'You can preview graphs here. Open the editor in Obsidian to insert a graph into a note.');
   previewOnly.hidden = Boolean(options.onInsertGraph);
-  body.append(linkedHint, kindLabel, geometryControls, label, formulaRow, rawToggle, complexLabel, complexInput, presetRow, symbolsLabel, symbols, complexPresets, syntaxHint, calculusLabel, extraGrid, range, preview, relationStatus, relationWarnings, pointList, navigation, gestureHint, actions, status, note, previewOnly);
+  body.append(linkedHint, kindLabel, geometryControls, label, formulaRow, rawToggle, complexLabel, complexInput, presetRow, symbolsLabel, symbols, complexPresets, syntaxHint, calculusLabel, extraGrid, range, preview, coordsReadout, relationStatus, relationWarnings, pointList, navigation, gestureHint, actions, status, note, previewOnly);
   syncMathfieldFromExpression(true);
   const inputs = [expression, complexInput, ...Object.values(rangeInputs), ...Object.values(extraInputs), ...Object.values(geometryInputs)];
   for (const input of inputs) {
@@ -1240,6 +1262,7 @@ export function mountPlotTools(host: HTMLElement, options: PlotOptions = {}): {
     lastPlot = undefined;
     preview.replaceChildren();
     preview.hidden = true;
+    updateHoverCoords(undefined);
     pointList.replaceChildren();
     pointList.hidden = true;
     relationStatus.hidden = relationWarnings.hidden = true;
@@ -1285,6 +1308,7 @@ export function mountPlotTools(host: HTMLElement, options: PlotOptions = {}): {
       lastPlot = undefined;
       preview.replaceChildren();
       preview.hidden = true;
+      updateHoverCoords(undefined);
       showError(mathfieldIssue.zh, mathfieldIssue.en);
     }
   }
@@ -1320,6 +1344,7 @@ export function mountPlotTools(host: HTMLElement, options: PlotOptions = {}): {
     lastPlot = undefined;
     preview.replaceChildren();
     preview.hidden = true;
+    updateHoverCoords(undefined);
     pointList.replaceChildren(); pointList.hidden = true;
     relationStatus.hidden = relationWarnings.hidden = true;
     status.dataset.state = 'edited';
@@ -1664,8 +1689,14 @@ export function mountPlotTools(host: HTMLElement, options: PlotOptions = {}): {
   interaction = mountPlotInteraction(preview, {
     getBounds: () => lastPlot?.spec ?? home,
     onChange: bounds => applyBounds(bounds),
+    onReset: resetView,
+    onHover: updateHoverCoords,
   });
-  surfaceInteraction = mountOrbitInteraction(preview, { getSpec: () => lastPlot?.spec ?? buildSpec(), onChange: spec => { if (mode === 'geometry') applyGeometry(spec, true); else applySurface(spec, true); } });
+  surfaceInteraction = mountOrbitInteraction(preview, {
+    getSpec: () => lastPlot?.spec ?? buildSpec(),
+    onChange: spec => { if (mode === 'geometry') applyGeometry(spec, true); else applySurface(spec, true); },
+    onReset: resetView,
+  });
   function buildStandaloneEquationLatex(spec: PlotSpec): string {
     const specMode = spec.mode ?? 'function';
     const lhs = specMode === 'polar' ? 'r' : specMode === 'surface' ? 'z' : 'y';

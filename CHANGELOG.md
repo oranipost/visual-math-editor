@@ -2,6 +2,13 @@
 
 This file records version changes. Builds before 0.6.2 were local MVP releases; 0.6.2 prepares the first public desktop beta. Publication status is shown on GitHub Releases. Neither a local package nor a public GitHub release implies Obsidian community-directory approval.
 
+## 1.1.3 — 2026-12-15 · Desktop release
+
+### What's New in 1.1.3
+- **Unified visual math typing & Matrix/System grid navigation**: Enabled `smartSuperscript` and shared offline `inlineShortcuts` uniformly across Matrix cells and Equation System rows (as well as safe `pi`, `theta`, `cdot`, and `abs` shortcuts in the 2D/Polar/3D graph formula bar). Expanded `EDITOR_INLINE_SHORTCUTS` with boundary-guarded math/physics shortcuts (`inf` → `\infty`, `vec`, `hat`, `bar`, `abs`, `partial`, `equiv`, `cdot`, `pm`, `approx`), and added `Shift+Enter` backward stepping plus boundary `move-out` arrow-key navigation across Matrix cells and Equation System rows.
+- **Smart LaTeX / Hybrid source delimiter pairing**: Typing `{`, `(`, or `[` in the LaTeX / Hybrid source box now auto-closes matching delimiters (skipping escaped `\{` and word-adjacent edits), wraps active text selections, steps over matching closing delimiters, and deletes empty pairs cleanly on `Backspace` so Hybrid visual preview stays live without transient brace-mismatch flashes.
+- **Desmos / GeoGebra-style graph keyboard, double-click, and hover coordinate feel**: Interactive 2D and 3D graph viewports are now keyboard-focusable with Obsidian-native `:focus-visible` rings, localized 6-language viewport labels, and reset shortcut tooltips (`Arrow` keys pan 2D charts by 10% or orbit 3D cameras by 15°, with `Shift` for 25%/5° steps; `+`/`=` and `-`/`_` zoom; `0`/`R` and double-clicking inside the plot frame reset the view), and 2D function, polar, and complex graphs display a crisp `tabular-nums` hover coordinate pill (`(x, y)` or `Re / Im`) beneath the preview.
+
 ## 1.1.2 — 2026-11-21 · Desktop release
 
 ### What's New in 1.1.2

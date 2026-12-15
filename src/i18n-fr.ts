@@ -687,6 +687,8 @@ export const FRENCH_TRANSLATIONS: Readonly<Record<string, string>> = {
   '液态标记': 'état liquide (l)',
   '气态标记': 'état gazeux (g)',
   '水溶液标记': 'solution aqueuse (aq)',
+  '交互式图像视图': 'Vue interactive du graphique',
+  '重置视图（双击图像或按 0 / R）': 'Réinitialiser la vue (double-clic sur le graphique ou 0 / R)',
 };
 
 export const FRENCH_ELEMENT_NAMES: Readonly<Record<string, string>> = Object.fromEntries(`

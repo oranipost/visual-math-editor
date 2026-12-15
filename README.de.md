@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · **Deutsch** · [Français](README.fr.md)
 
-**[In Obsidian installieren](https://community.obsidian.md/plugins/visual-math-editor)** · **[Offizielle Website](https://oranipost.github.io/visual-math/)** · **[YouTube-Tutorials](https://www.youtube.com/@VisualMathForObsidian)** · **[1.1.2 ZIP herunterladen](https://github.com/oranipost/visual-math-editor/releases/download/1.1.2/visual-math-editor-1.1.2.zip)** · **[Versionshinweise](https://github.com/oranipost/visual-math-editor/releases/tag/1.1.2)**
+**[In Obsidian installieren](https://community.obsidian.md/plugins/visual-math-editor)** · **[Offizielle Website](https://oranipost.github.io/visual-math/)** · **[YouTube-Tutorials](https://www.youtube.com/@VisualMathForObsidian)** · **[1.1.3 ZIP herunterladen](https://github.com/oranipost/visual-math-editor/releases/download/1.1.3/visual-math-editor-1.1.3.zip)** · **[Versionshinweise](https://github.com/oranipost/visual-math-editor/releases/tag/1.1.3)**
 
 ## Überblick
 
@@ -46,9 +46,9 @@ Alles wird als normales `$…$`- oder `$$…$$`-Markdown in deiner Notiz gespeic
 2. Klicke in Obsidian auf **Install** und anschließend auf **Enable**.
 3. Öffne eine beliebige Markdown-Notiz und klicke auf **∑**.
 
-### Manuelle ZIP-Installation (Desktop-Version 1.1.2)
+### Manuelle ZIP-Installation (Desktop-Version 1.1.3)
 
-Lade **[visual-math-editor-1.1.2.zip](https://github.com/oranipost/visual-math-editor/releases/download/1.1.2/visual-math-editor-1.1.2.zip)** herunter (kompiliertes Release-Archiv; bitte nicht das *Source code*-Archiv von GitHub herunterladen):
+Lade **[visual-math-editor-1.1.3.zip](https://github.com/oranipost/visual-math-editor/releases/download/1.1.3/visual-math-editor-1.1.3.zip)** herunter (kompiliertes Release-Archiv; bitte nicht das *Source code*-Archiv von GitHub herunterladen):
 
 1. Entpacke den Ordner `visual-math-editor` nach `<dein-vault>/.obsidian/plugins/`.
 2. Prüfe, dass `main.js`, `manifest.json`, `styles.css` und die Lizenzdateien direkt in `.obsidian/plugins/visual-math-editor/` liegen.

@@ -698,6 +698,8 @@ export const SPANISH_TRANSLATIONS: Readonly<Record<string, string>> = {
   '液态标记': 'estado líquido (l)',
   '气态标记': 'estado gaseoso (g)',
   '水溶液标记': 'disolución acuosa (aq)',
+  '交互式图像视图': 'Visor interactivo de gráfica',
+  '重置视图（双击图像或按 0 / R）': 'Restablecer vista (doble clic en la gráfica o pulsa 0 / R)',
 };
 
 /** Canonical English identifiers are retained for chemistry data and English search.
