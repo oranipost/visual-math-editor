@@ -889,8 +889,8 @@ export function mountPlotTools(host: HTMLElement, options: PlotOptions = {}): {
   }
   function ensurePlotFieldConfigured(): void {
     const shortcuts = plotFieldConfigured ? undefined : PLOT_INLINE_SHORTCUTS;
-    configureMathField(plotField, { inlineShortcuts: shortcuts });
-    if (plotField.isConnected === false) return;
+    const mountedReady = configureMathField(plotField, { inlineShortcuts: shortcuts });
+    if (!mountedReady || plotField.isConnected === false) return;
     try {
       if (!plotFieldConfigured && Array.isArray(plotField.keybindings) && plotField.keybindings.length > 0) {
         plotField.keybindings = plotField.keybindings.filter(binding => {

@@ -272,9 +272,11 @@ test('1.1.2 Liquid Glass top chrome, Group 18 periodic table fit, zero Scorecard
   assert.match(css, /\.vme-plot-coords:where\(:not\(\[hidden\]\)\)/);
   assert.match(css, /font-variant-numeric:\s*tabular-nums/);
 
-  // README.md === README.en.md and all 6 language READMEs match manifest version 1.1.3
+  // README.md === README.en.md and all 6 language READMEs match manifest.json & package.json version
   const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8')) as { version: string };
-  assert.equal(manifest.version, '1.1.3');
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { version: string };
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(manifest.version, pkg.version);
   const readmeRoot = readFileSync(join(ROOT, 'README.md'), 'utf8');
   const readmeEn = readFileSync(join(ROOT, 'README.en.md'), 'utf8');
   assert.equal(readmeRoot, readmeEn);

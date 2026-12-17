@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **Español** · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md)
 
-**[Instalar en Obsidian](https://community.obsidian.md/plugins/visual-math-editor)** · **[Sitio web oficial](https://oranipost.github.io/visual-math/)** · **[Tutoriales en YouTube](https://www.youtube.com/@VisualMathForObsidian)** · **[Descargar ZIP 1.1.3](https://github.com/oranipost/visual-math-editor/releases/download/1.1.3/visual-math-editor-1.1.3.zip)** · **[Notas de la versión](https://github.com/oranipost/visual-math-editor/releases/tag/1.1.3)**
+**[Instalar en Obsidian](https://community.obsidian.md/plugins/visual-math-editor)** · **[Sitio web oficial](https://oranipost.github.io/visual-math/)** · **[Tutoriales en YouTube](https://www.youtube.com/@VisualMathForObsidian)** · **[Descargar ZIP 1.1.3](https://github.com/oranipost/visual-math-editor/releases/download/1.1.4/visual-math-editor-1.1.4.zip)** · **[Notas de la versión](https://github.com/oranipost/visual-math-editor/releases/tag/1.1.4)**
 
 ## Descripción general
 
@@ -48,7 +48,7 @@ Todo se guarda como Markdown estándar `$…$` o `$$…$$` en tu nota, y todas l
 
 ### Instalación manual por ZIP (Versión de escritorio 1.1.3)
 
-Descarga **[visual-math-editor-1.1.3.zip](https://github.com/oranipost/visual-math-editor/releases/download/1.1.3/visual-math-editor-1.1.3.zip)** (archivo compilado; no descargues el archivo *Source code* de GitHub):
+Descarga **[visual-math-editor-1.1.3.zip](https://github.com/oranipost/visual-math-editor/releases/download/1.1.4/visual-math-editor-1.1.4.zip)** (archivo compilado; no descargues el archivo *Source code* de GitHub):
 
 1. Extrae la carpeta `visual-math-editor` dentro de `<tu-bóveda>/.obsidian/plugins/`.
 2. Comprueba que `main.js`, `manifest.json`, `styles.css` y los archivos de licencia estén directamente dentro de `.obsidian/plugins/visual-math-editor/`.

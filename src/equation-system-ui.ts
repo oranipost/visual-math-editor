@@ -121,7 +121,11 @@ export function mountEquationSystemTools(container: HTMLElement, options: {
       const field = createHtml('math-field', doc); field.className = 'vme-system-line-field'; field.dataset.testid = `system-line-${row + 1}`; field.setAttribute('aria-labelledby', label.id);
       field.setAttribute('math-virtual-keyboard-policy', 'manual'); field.setAttribute('smart-mode', 'false'); field.setAttribute('popover-policy', 'off'); field.setAttribute('default-mode', 'math');
       wrapper.append(label, field); grid.append(wrapper);
-      configureMathField(field, { inlineShortcuts: EDITOR_INLINE_SHORTCUTS, readOnly: disabled });
+      if (!configureMathField(field, { inlineShortcuts: EDITOR_INLINE_SHORTCUTS, readOnly: disabled })) {
+        field.addEventListener('mount', () => {
+          configureMathField(field, { inlineShortcuts: EDITOR_INLINE_SHORTCUTS, readOnly: disabled });
+        }, { once: true });
+      }
       field.setValue(lines[row], { silenceNotifications: true });
       fields.push({ field, row, serialized: field.getValue('latex') });
       field.addEventListener('pointerdown', () => { activeLine = field; }); field.addEventListener('focusin', () => { activeLine = field; });

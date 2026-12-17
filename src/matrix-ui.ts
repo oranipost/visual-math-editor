@@ -186,7 +186,11 @@ export function mountMatrixTools(container: HTMLElement, options: {
         field.setAttribute('math-virtual-keyboard-policy', 'manual'); field.setAttribute('smart-mode', 'false');
         field.setAttribute('popover-policy', 'off'); field.setAttribute('default-mode', 'math');
         box.append(label, field); row.append(box);
-        configureMathField(field, { inlineShortcuts: EDITOR_INLINE_SHORTCUTS, readOnly: disabled });
+        if (!configureMathField(field, { inlineShortcuts: EDITOR_INLINE_SHORTCUTS, readOnly: disabled })) {
+          field.addEventListener('mount', () => {
+            configureMathField(field, { inlineShortcuts: EDITOR_INLINE_SHORTCUTS, readOnly: disabled });
+          }, { once: true });
+        }
         field.setValue(cells[r][c], { silenceNotifications: true });
         fields.push({ field, row: r, column: c, serialized: field.getValue('latex') });
         // MathLive defers its keyboard focus by about 60ms. A fast pointer

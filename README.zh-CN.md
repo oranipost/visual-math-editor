@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文** · [Español](README.es.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md)
 
-**[在 Obsidian 社区商店安装](https://community.obsidian.md/plugins/visual-math-editor)** · **[官方网站](https://oranipost.github.io/visual-math/)** · **[YouTube 教程频道](https://www.youtube.com/@VisualMathForObsidian)** · **[下载 1.1.3 安装包 ZIP](https://github.com/oranipost/visual-math-editor/releases/download/1.1.3/visual-math-editor-1.1.3.zip)** · **[版本发布说明](https://github.com/oranipost/visual-math-editor/releases/tag/1.1.3)**
+**[在 Obsidian 社区商店安装](https://community.obsidian.md/plugins/visual-math-editor)** · **[官方网站](https://oranipost.github.io/visual-math/)** · **[YouTube 教程频道](https://www.youtube.com/@VisualMathForObsidian)** · **[下载 1.1.3 安装包 ZIP](https://github.com/oranipost/visual-math-editor/releases/download/1.1.4/visual-math-editor-1.1.4.zip)** · **[版本发布说明](https://github.com/oranipost/visual-math-editor/releases/tag/1.1.4)**
 
 ## 简介
 
@@ -48,7 +48,7 @@
 
 ### 手动安装 ZIP（1.1.3 桌面正式版）
 
-下载已编译好的 **[visual-math-editor-1.1.3.zip](https://github.com/oranipost/visual-math-editor/releases/download/1.1.3/visual-math-editor-1.1.3.zip)**（请不要下载 GitHub 自动生成的 *Source code* 源码压缩包）：
+下载已编译好的 **[visual-math-editor-1.1.3.zip](https://github.com/oranipost/visual-math-editor/releases/download/1.1.4/visual-math-editor-1.1.4.zip)**（请不要下载 GitHub 自动生成的 *Source code* 源码压缩包）：
 
 1. 解压并将其中的 `visual-math-editor` 文件夹放入笔记库的 `<你的笔记库>/.obsidian/plugins/` 下。
 2. 确认 `main.js`、`manifest.json`、`styles.css` 与许可证文件直接位于 `.obsidian/plugins/visual-math-editor/` 内。

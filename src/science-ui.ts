@@ -159,7 +159,13 @@ export function mountScienceTools(host: HTMLElement, options: ScienceOptions): {
     field.setAttribute('aria-label', label);
     field.tabIndex = -1;
     container.append(field);
-    field.menuItems = [];
+    if (field.isConnected !== false) {
+      try {
+        field.menuItems = [];
+      } catch {
+        // MathLive throws if menuItems is accessed before custom-element mount completes.
+      }
+    }
     previews.push(field);
     return field;
   }

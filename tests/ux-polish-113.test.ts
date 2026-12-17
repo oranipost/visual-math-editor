@@ -114,6 +114,8 @@ class FakeText extends FakeNode {
     super();
     this.ownerDocument = doc;
   }
+  get data(): string { return this.textContent; }
+  set data(v: string) { this.textContent = v; }
 }
 
 function camelToDash(key: string): string {
@@ -423,16 +425,43 @@ class FakeMathfieldElement extends FakeElement {
   defaultMode = 'math';
   smartMode = false;
   smartSuperscript = false;
-  inlineShortcuts: Record<string, unknown> = {};
+  private _inlineShortcuts: Record<string, unknown> = {};
   popoverPolicy = 'off';
   mathVirtualKeyboardPolicy = 'manual';
   environmentPopoverPolicy = 'off';
-  menuItems: unknown[] = [];
-  keybindings: { key: string; command: string | string[] }[] = [];
+  private _menuItems: unknown[] = [];
+  private _keybindings: { key: string; command: string | string[] }[] = [
+    { key: 'ctrl+[Enter]', command: 'commit' },
+    { key: 'esc', command: 'switchMode' },
+  ];
   mode = 'math';
   selectionIsCollapsed = true;
   position = 0;
   private latex = '';
+  get inlineShortcuts(): Record<string, unknown> {
+    if (!this.isConnected) throw new Error('Mathfield not mounted');
+    return this._inlineShortcuts;
+  }
+  set inlineShortcuts(next: Record<string, unknown>) {
+    if (!this.isConnected) throw new Error('Mathfield not mounted');
+    this._inlineShortcuts = next;
+  }
+  get menuItems(): unknown[] {
+    if (!this.isConnected) throw new Error('Mathfield not mounted');
+    return this._menuItems;
+  }
+  set menuItems(next: unknown[]) {
+    if (!this.isConnected) throw new Error('Mathfield not mounted');
+    this._menuItems = next;
+  }
+  get keybindings(): { key: string; command: string | string[] }[] {
+    if (!this.isConnected) throw new Error('Mathfield not mounted');
+    return this._keybindings;
+  }
+  set keybindings(next: { key: string; command: string | string[] }[]) {
+    if (!this.isConnected) throw new Error('Mathfield not mounted');
+    this._keybindings = next;
+  }
   get lastOffset(): number { return this.latex.length; }
   get errors(): ReturnType<typeof validateLatex> { return this.latex ? validateLatex(this.latex) : []; }
   getValue(): string { return this.latex; }
@@ -821,6 +850,71 @@ test('1.1.3 2D & 3D plot interactions support keyboard nav, dblclick reset, focu
       assert.equal(plotHost.querySelector('[data-testid="plot-xMin"]')!.value, '-12');
       preview.dispatchEvent(new FakeEvent('keydown', { key: '0' }));
       assert.equal(plotHost.querySelector('[data-testid="plot-xMin"]')!.value, '-10');
+    } finally {
+      tools.destroy();
+    }
+  });
+});
+
+test('1.1.4 hotfix (Issue #3): mountEditor completes English localization and Visual-only chrome under strict MathLive mount semantics', async () => {
+  await withFakeDom((doc) => {
+    const host = doc.createElement('div');
+    doc.body.append(host);
+    const mounted = mountEditor(asHtml(host), {
+      compact: true,
+      language: 'en',
+      modeDisplay: 'visual',
+      onSave: () => {},
+      onCancel: () => {},
+    });
+    try {
+      const root = host.querySelector('[data-testid="visual-math-editor"]')!;
+      assert.equal(root.dataset.mode, 'visual');
+      assert.equal(root.dataset.modeDisplay, 'visual');
+      // Mode tabs and LaTeX source pane must be hidden in Visual-only mode
+      assert.equal(root.querySelector('.vme-mode-tabs')!.hidden, true);
+      assert.equal(root.querySelector('.vme-source-pane')!.hidden, true);
+      // Subject tabs must be mounted and localized to English
+      const subjectTabs = root.querySelectorAll('.vme-subject-tab');
+      assert.ok(subjectTabs.length >= 6, 'all subject tabs mounted');
+      assert.equal(subjectTabs[0].textContent, 'Math');
+      // Header controls and Save/Cancel buttons must be localized to English (never stuck in Simplified Chinese)
+      assert.equal(root.querySelector('[data-action="cancel"]')!.textContent, 'Cancel');
+      assert.equal(root.querySelector('[data-action="save"]')!.textContent, 'Insert equation');
+      assert.equal(root.querySelector('[data-action="clear"]')!.textContent, 'Clear');
+      const modeSelect = root.querySelector('[data-testid="mode-display-select"]')!;
+      const visualOnlyOption = modeSelect.options.find((opt: FakeElement) => opt.value === 'visual')!;
+      assert.equal(visualOnlyOption.textContent, 'Visual only');
+
+      // Once plotField is connected (via mountScienceTools) and fires MathLive's mount event,
+      // PLOT_INLINE_SHORTCUTS and filtered keybindings must apply cleanly.
+      const plotField = root.querySelector('[data-testid="plot-mathfield"]') as FakeMathfieldElement;
+      assert.equal(plotField.isConnected, true);
+      plotField.dispatchEvent(new FakeEvent('mount'));
+      assert.ok(Object.hasOwn(plotField.inlineShortcuts, 'pi'));
+      assert.ok(Object.hasOwn(plotField.inlineShortcuts, 'abs'));
+      assert.deepEqual(plotField.menuItems, []);
+      assert.equal(plotField.keybindings.some(b => b.command === 'switchMode'), false);
+    } finally {
+      mounted.destroy();
+    }
+  });
+});
+
+test('1.1.4 hotfix: detached mountPlotTools defers mounted-only MathLive options until connected mount', async () => {
+  await withFakeDom((doc) => {
+    const detachedHost = doc.createElement('div');
+    assert.equal(detachedHost.isConnected, false);
+    const tools = mountPlotTools(asHtml(detachedHost));
+    try {
+      const plotField = detachedHost.querySelector('[data-testid="plot-mathfield"]') as FakeMathfieldElement;
+      assert.equal(plotField.isConnected, false);
+      doc.body.append(detachedHost);
+      assert.equal(plotField.isConnected, true);
+      plotField.dispatchEvent(new FakeEvent('mount'));
+      assert.ok(Object.hasOwn(plotField.inlineShortcuts, 'theta'));
+      assert.ok(Object.hasOwn(plotField.inlineShortcuts, 'cdot'));
+      assert.deepEqual(plotField.menuItems, []);
     } finally {
       tools.destroy();
     }

@@ -38,25 +38,34 @@ export function configureMathField(
     inlineShortcuts?: Readonly<InlineShortcutDefinitions>;
     readOnly?: boolean;
   } = {},
-): void {
+): boolean {
   field.defaultMode = "math";
   field.smartMode = false;
   field.smartSuperscript = options.smartSuperscript ?? true;
-  if (options.inlineShortcuts) {
-    field.inlineShortcuts = {
-      ...field.inlineShortcuts,
-      ...options.inlineShortcuts,
-    };
-  }
   field.popoverPolicy = "off";
   field.mathVirtualKeyboardPolicy = "manual";
   field.environmentPopoverPolicy = "off";
   if (options.readOnly !== undefined) field.readOnly = options.readOnly;
+  if (field.isConnected === false) return false;
+  let mountedReady = true;
   try {
     field.menuItems = [];
   } catch {
     // MathLive throws if menuItems is accessed before custom-element mount completes.
+    mountedReady = false;
   }
+  if (options.inlineShortcuts) {
+    try {
+      field.inlineShortcuts = {
+        ...field.inlineShortcuts,
+        ...options.inlineShortcuts,
+      };
+    } catch {
+      // MathLive throws "Mathfield not mounted" if inlineShortcuts is accessed before mount completes.
+      mountedReady = false;
+    }
+  }
+  return mountedReady;
 }
 
 export function createPreview(latex: string, container: HTMLElement): MathfieldElement {
@@ -68,7 +77,13 @@ export function createPreview(latex: string, container: HTMLElement): MathfieldE
   field.inert = true;
   field.setAttribute("aria-hidden", "true");
   container.append(field);
-  field.menuItems = [];
+  if (field.isConnected !== false) {
+    try {
+      field.menuItems = [];
+    } catch {
+      // MathLive throws if menuItems is accessed before custom-element mount completes.
+    }
+  }
   field.value = latex;
   return field;
 }

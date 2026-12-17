@@ -752,12 +752,22 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Mou
     plotTools.setEquationLinked(true);
   }
 
-  configureMathField(field, { inlineShortcuts: EDITOR_INLINE_SHORTCUTS });
-  field.keybindings = field.keybindings.filter((binding) => {
-    const command = Array.isArray(binding.command) ? binding.command[0] : binding.command;
-    if (command === 'switchMode' || command === 'switch-mode') return false;
-    return !/^(?:ctrl|cmd)\+\[(?:Enter|Return)\]$/i.test(binding.key);
-  });
+  const configureMainField = (): void => {
+    const mountedReady = configureMathField(field, { inlineShortcuts: EDITOR_INLINE_SHORTCUTS });
+    if (!mountedReady || field.isConnected === false) return;
+    try {
+      if (Array.isArray(field.keybindings)) {
+        field.keybindings = field.keybindings.filter((binding) => {
+          const command = Array.isArray(binding.command) ? binding.command[0] : binding.command;
+          if (command === 'switchMode' || command === 'switch-mode') return false;
+          return !/^(?:ctrl|cmd)\+\[(?:Enter|Return)\]$/i.test(binding.key);
+        });
+      }
+    } catch {
+      // MathLive throws if keybindings are accessed before custom-element mount completes.
+    }
+  };
+  configureMainField();
   loadVisualSource();
   const initialSerialized = field.getValue('latex');
   let lastVisualSerialized = initialSerialized;
@@ -1277,7 +1287,9 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Mou
       event.preventDefault(); event.stopImmediatePropagation(); importTools.open(text);
     }
   };
+  const onMount = (): void => { configureMainField(); };
   const onModeChange = (): void => { if (field.mode === 'latex') field.mode = 'math'; };
+  field.addEventListener('mount', onMount);
   field.addEventListener('input', onInput);
   field.addEventListener('undo-state-change', updateHistory);
   field.addEventListener('keydown', onKeydown, true);
@@ -1365,6 +1377,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Mou
       scienceTools.destroy();
       plotTools.destroy();
       window.clearTimeout(focusTimer);
+      field.removeEventListener('mount', onMount);
       field.removeEventListener('input', onInput);
       field.removeEventListener('undo-state-change', updateHistory);
       field.removeEventListener('keydown', onKeydown, true);

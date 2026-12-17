@@ -2,6 +2,12 @@
 
 This file records version changes. Builds before 0.6.2 were local MVP releases; 0.6.2 prepares the first public desktop beta. Publication status is shown on GitHub Releases. Neither a local package nor a public GitHub release implies Obsidian community-directory approval.
 
+## 1.1.4 — 2026-12-17 · Desktop hotfix release
+
+### What's Fixed in 1.1.4
+- **Fix editor initialization failure in `1.1.3` (Issue #3)**: Guarded `MathfieldElement.inlineShortcuts`, `menuItems`, and `keybindings` access in `configureMathField` and all editor/graph/matrix/system/science `<math-field>` mounts so unmounted fields never throw MathLive's `"Mathfield not mounted"` error before DOM attachment. Fixes the `1.1.3` regression where opening the editor could abort mid-mount, leaving UI labels stuck in Simplified Chinese, `Visual only` mode chrome visible, the Save button unlabeled, and the subject tabs unmounted.
+- **Strict unmounted-field regression tests**: Added tests enforcing real MathLive 0.111.1 mount-time throws on `inlineShortcuts`, `keybindings`, and `menuItems` across English `Visual only` editor startup, graph formula mounting, and deferred `'mount'` attachment.
+
 ## 1.1.3 — 2026-12-15 · Desktop release
 
 ### What's New in 1.1.3
